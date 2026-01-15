@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>Archaeological Site List</title>
 </head>
@@ -9,26 +9,34 @@
     <!-- The form below should invoke the method ArchaeologicalSiteController.listAll -->
     <form id="filter-form">
         <label for="name">Site Name</label>
-        <input id="name" type="text" name=""/>
+        <input id="name" type="text" name="name" th:value="${name}"/>
 
         <label for="areaSize">Site Area Size (in square meters)</label>
-        <input id="areaSize" type="number" name=""/>
+        <input id="areaSize" type="number" name="areaSize" th:value="${areaSize}"/>
 
         <label for="rating">Rating</label>
-        <input id="rating" type="number" step="0.1" min="0" max="10" name=""/>
+        <input id="rating" type="number" step="0.1" min="0" max="10" name="rating" th:value="${rating}"/>
 
         <label for="period">Historical Period</label>
-        <select id="period" name="">
+        <select id="period" name="period">
             <option value="">All</option>
             <!-- For each HistoricalPeriod you should have one <option> like below  -->
-            <option>[historicalPeriod]</option>
+            <option th:each="p : ${periods}"
+                    th:value="${p}"
+                    th:text="${p}"
+                    th:selected=" ${period != null && p == period}"
+            >[historicalPeriod]</option>
         </select>
 
         <label for="location">SiteLocation</label>
-        <select id="location" name="">
+        <select id="location" name="locationId">
             <option value="">All</option>
             <!-- For each location you should have one <option> like below  -->
-            <option>[location.city] , [location.country]</option>
+            <option th:each="l : ${locations}"
+                    th:text="${l.city} + ', ' + ${l.country}"
+                    th:value="${l.id}"
+                    th:selected="${location != null && location == l.id}"
+            >[location.city] , [location.country]</option>
         </select>
 
         <button id="filter" type="submit">Filter</button>
@@ -36,7 +44,7 @@
 
     <div>
         <!-- ArchaeologicalSiteController.showAdd -->
-        <a class="add-item">Add new archaeological site</a>
+        <a sec:authorize="hasRole('ADMIN')" class="add-item" href="/archaeological-sites/add">Add new archaeological site</a>
     </div>
 
     <table>
@@ -50,24 +58,24 @@
             <th>Actions</th>
         </tr>
         <!-- For each archaeological site you should have one <tr> like below -->
-        <tr class="item">
-            <td>[site.name]</td>
-            <td>[site.areaSize]</td>
-            <td>[site.rating]</td>
-            <td>[site.period]</td>
-            <td>[site.location.city], [site.location.country]</td>
-            <td>[site.closed] -> OPEN/CLOSED</td>
+        <tr class="item" th:each="site : ${sites}">
+            <td th:text="${site.name}">[site.name]</td>
+            <td th:text="${site.areaSize}">[site.areaSize]</td>
+            <td th:text="${site.rating}">[site.rating]</td>
+            <td th:text="${site.period}">[site.period]</td>
+            <td th:text="${site.location.city} + ', ' + ${site.location.country}">[site.location.city], [site.location.country]</td>
+            <td th:text="${site.closed ? 'CLOSED' : 'OPEN'}">[site.closed] -> OPEN/CLOSED</td>
             <td>
                 <!-- ArchaeologicalSiteController.edit -->
-                <a class="edit-item">Edit</a>
+                <a sec:authorize="hasRole('ADMIN')" class="edit-item" th:href="@{'/archaeological-sites/edit/{id}' (id = ${site.id})}">Edit</a>
 
                 <!-- ArchaeologicalSiteController.delete -->
-                <form>
+                <form  sec:authorize="hasRole('ADMIN')" th:method="POST" th:action="@{'/delete/'+ ${site.id}}">
                     <button type="submit" class="delete-item">Delete</button>
                 </form>
 
                 <!-- ArchaeologicalSiteController.close -->
-                <form>
+                <form th:if="${!site.closed}" sec:authorize="hasRole('ADMIN')" th:method="POST" th:action="@{'/close/'+ ${site.id}}">
                     <button type="submit" class="close-item">Close</button>
                 </form>
 

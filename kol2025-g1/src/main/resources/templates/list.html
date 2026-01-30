@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>WP Exam</title>
+</head>
+<body>
+
+<div>
+    <!-- The form below should invoke the method ExpensesController.listAll -->
+    <form th:action="@{/expenses}" th:method="GET" id="filter-form">
+        <label for="title">Title</label>
+        <input id="title" type="text" name="title"/>
+        <label for="expenseCategory">Expense Category</label>
+        <select id="expenseCategory" name="expenseCategory">
+            <option value="">All</option>
+            <!-- For each ExpenseCategory you should have one <option> like below  -->
+            <option th:each="cat : ${categories}"
+                    th:value="${cat}"
+                    th:text="${cat}"
+                    th:selected="${category != null && category == cat}">
+            [expenseCategory]</option>
+        </select>
+        <label for="vendor">Vendor</label>
+        <select id="vendor" name="vendor">
+            <option value="">All</option>
+            <!-- For each Vendor you should have one <option> like below  -->
+            <option th:each="vendor : ${vendors}"
+                    th:value="${vendor.getId()}"
+                    th:text="${vendor.getName()}"
+                    th:selected="${vendor != null && vendor == vendor.getId()}">
+            [vendor.name]</option>
+        </select>
+        <button id="filter" type="submit">Filter</button>
+    </form>
+    <div>
+        <!-- ExpensesController.showAdd -->
+        <th:block sec:authorize="hasRole('ADMIN')">
+        <a href="/expenses/add" class="add-item">
+            Add new expense
+        </a>
+        </th:block>
+    </div>
+    <table>
+        <tr>
+            <th>Title</th>
+            <th>Date of Creation</th>
+            <th>Amount</th>
+            <th>Expense Category</th>
+            <th>Vendor</th>
+            <th>Days to expire</th>
+            <th>Actions</th>
+        </tr>
+        <!-- For each expense you should have one <tr> like below -->
+        <tr th:each="expense : ${page.getContent()}" class="item">
+            <td th:text="${expense.getTitle()}">[expense.title]</td>
+            <td th:text="${expense.getDateCreated()}">[expense.dateCreated]</td>
+            <td th:text="${expense.getAmount()}">[expense.amount]</td>
+            <td th:text="${expense.getExpenseCategory()}">[expense.expenseCategory]</td>
+            <td th:text="${expense.getVendor()}">[expense.vendor.name]</td>
+            <td th:text="${expense.getDaysToExpire()}">[expense.daysToExpire]</td>
+            <td>
+                <!-- ExpensesController.delete -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                <form th:action="@{'/expenses/delete/{id}' (id=${expense.getId()})}"
+                      th:method="DELETE">
+                    <button type="submit" class="delete-item">Delete</button>
+                </form>
+                </th:block>
+
+                <!-- ExpensesController.showEdit -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{'/expenses/edit/{id}' (id=${expense.getId()})}" class="edit-item">Edit</a>
+                </th:block>
+
+                <!-- ExpensesController.extend -->
+                <<th:block sec:authorize="hasRole('USER')">
+                <form th:action="@{'/expenses/extend/{id}' (id=${expense.getId()})}"
+                      th:method="POST">
+                    <button type="submit" class="extend-item">Extend expiration</button>
+                </form>
+            </th:block>
+            </td>
+        </tr>
+    </table>
+
+</div>
+<div>
+    <ul id="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+</body>
+</html>
